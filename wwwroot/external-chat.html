@@ -1,0 +1,49 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>External Chat Demo</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 20px auto; }
+        #chat-log { border: 1px solid #ccc; padding: 10px; height: 300px; overflow-y: scroll; margin-bottom: 10px; }
+        .user { color: blue; }
+        .ai { color: green; }
+    </style>
+</head>
+<body>
+    <h3>Chat with LLM (External Site)</h3>
+    <div id="chat-log"></div>
+    <input type="text" id="user-input" placeholder="Type a message..." style="width: 80%">
+    <button onclick="sendMessage()">Send</button>
+
+    <script>
+        async function sendMessage() {
+            const input = document.getElementById('user-input');
+            const log = document.getElementById('chat-log');
+            const message = input.value;
+            if (!message) return;
+
+            input.value = '';
+            log.innerHTML += `<div class="user"><b>You:</b> ${message}</div>`;
+            log.scrollTop = log.scrollHeight;
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    log.innerHTML += `<div class="ai"><b>AI:</b> ${data.response}</div>`;
+                } else {
+                    log.innerHTML += `<div class="ai" style="color:red"><b>Error:</b> ${response.statusText}</div>`;
+                }
+            } catch (error) {
+                log.innerHTML += `<div class="ai" style="color:red"><b>Error:</b> ${error.message}</div>`;
+            }
+            log.scrollTop = log.scrollHeight;
+        }
+    </script>
+</body>
+</html>
